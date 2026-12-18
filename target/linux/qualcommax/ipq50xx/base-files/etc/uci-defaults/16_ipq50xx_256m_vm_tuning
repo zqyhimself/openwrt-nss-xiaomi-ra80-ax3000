@@ -1,0 +1,14 @@
+#!/bin/sh
+# 256 MiB IPQ50xx boards (~170 MiB Linux usable RAM): OpenWrt's default
+# vm.min_free_kbytes=16384 reserves ~10% of usable RAM and wakes kswapd early.
+# Lower it to 4096 (stock uses 2048) to reclaim ~12 MiB of usable memory.
+
+mem_kb=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null)
+[ -n "$mem_kb" ] && [ "$mem_kb" -lt 300000 ] || exit 0
+
+mkdir -p /etc/sysctl.d
+cat << 'EOF' > /etc/sysctl.d/20-ipq50xx-256m.conf
+vm.min_free_kbytes=4096
+EOF
+
+exit 0

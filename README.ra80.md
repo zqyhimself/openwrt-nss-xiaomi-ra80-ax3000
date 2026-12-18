@@ -109,3 +109,14 @@ reboot
 1. **2.4 GHz BDF fix (`package/firmware/ipq-wifi/files/board-xiaomi_ra80.ipq5018`)**: Cleared raw BDF offset `0x45c` (`0x03` -> `0x00`) and updated checksum (`0x0a`: `0x6dc6` -> `0x6dc5`, `xor16 == 0xffff`), preventing the `WLAN.HK.2.7.0.1-01744` Q6 remoteproc `phyrf_bdf.c` assertion during 2.4 GHz radio initialization.
 2. **4-bit BCH ECC target (`xiaomi_ra80-4bit`)**: Factored common DTS into `ipq5018-xiaomi-ra80.dtsi` and added `xiaomi_ra80-4bit` (`nand-ecc-strength = <4>`) for 64-byte OOB SPI-NAND units (e.g. ESMT `F50D1G41LB`), while preserving 8-bit ECC on `xiaomi_ra80`.
 3. **Dual-slot boot confirmation (`bootcount`)**: Registered `xiaomi,ra80` and `xiaomi,ra80-4bit` in `/etc/init.d/bootcount` and included RA80 `squashfs-factory.ubi` artifacts in the `256m` CI release workflow.
+
+---
+
+## 5. Runtime tuning & hardware-verified notes
+
+1. **256 MiB memory & fraglist GRO protections (applied automatically on first boot)**:
+   - `15_cr8806_ecm_gro_list` now includes `xiaomi,ra80` and `xiaomi,ra80-4bit` (`ecm.general.disable_gro_list='1'`), preventing order-3 `kmalloc-4k` slab pinning across bursts of new flows.
+   - `16_ipq50xx_256m_vm_tuning` writes `vm.min_free_kbytes=4096` to `/etc/sysctl.d/20-ipq50xx-256m.conf` on `< 300 MiB` RAM units (OpenWrt's default `16384` reserves ~10% of the ~170 MiB usable RAM and triggers premature `kswapd`/compaction).
+2. **SQM (`nss-edma.qos`) with PPPoE**: On RA80 (`qca-8021q` DSA + PPPoE on `wan`), enabling download shaping (`ifb@wan`) triggers NSS `12.2-156` `pppoe_short_packet_length` exceptions and flushes >90% of NSS IPv4/IPv6 rules. Set `sqm.wan.download='0'` and use upload-only NSS SQM to retain full gigabit PPPoE download hardware offload.
+3. **CPU clock & NSS TX checksum**: Setting `pbuf.opt.scaling_max_freq='1008000'` keeps the SoC at its rated 1008 MHz clock for maximum stability while NSS handles forwarding; `nss.general.fw_csum='1'` offloads router-originated TX checksums.
+4. **2.4 GHz observation**: Hardware `pdev_stats` on `phy0` (2.4 GHz) showed high `RX clear` occupancy and `PDEV resets` compared to a clean `phy1` (5 GHz) control; separating the 2.4 GHz / 5 GHz SSIDs or investigating 2.4 GHz BDF/RF interference further is recommended.
