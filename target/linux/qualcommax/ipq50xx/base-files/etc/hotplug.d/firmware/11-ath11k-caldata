@@ -143,6 +143,7 @@ case "$FIRMWARE" in
 	xiaomi,ax6000|\
 	xiaomi,cr8806|\
 	xiaomi,ra80|\
+	xiaomi,ra80-4bit|\
 	xiaomi,redmi-ax3000-ubootmod|\
 	xiaomi,redmi-ax5400)
 		caldata_extract "0:art" 0x1000 0x20000
@@ -278,6 +279,7 @@ case "$FIRMWARE" in
 		;;
 	xiaomi,cr8806|\
 	xiaomi,ra80|\
+	xiaomi,ra80-4bit|\
 	xiaomi,redmi-ax3000-ubootmod)
 		caldata_extract "0:art" 0x26800 0x20000
 		;;

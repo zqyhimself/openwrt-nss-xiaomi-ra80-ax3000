@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
+
+/dts-v1/;
+
+#include "ipq5018-xiaomi-ra80.dtsi"
+
+/ {
+	model = "Xiaomi Router AX3000 (RA80, 4-bit ECC)";
+	compatible = "xiaomi,ra80-4bit", "qcom,ipq5018";
+};
+
+&qpic_nand {
+	nand@0 {
+		/*
+		 * Retail RA80 units with 64-byte OOB SPI-NAND (e.g. ESMT
+		 * F50D1G41LB, ID c8 11 7f 7f) use 4-bit BCH ECC in stock
+		 * U-Boot (QPIC ECC_MODE=0, 7 parity bytes per 516B CW).
+		 * Override the 8-bit ECC inherited from ipq5018-cr880x.dtsi.
+		 */
+		nand-ecc-strength = <4>;
+	};
+};

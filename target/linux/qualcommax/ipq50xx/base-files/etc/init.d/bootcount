@@ -37,5 +37,25 @@ boot() {
 			flag_try_sys2_failed 8
 		EOF
 	;;
+	xiaomi,ra80|\
+	xiaomi,ra80-4bit)
+		. /lib/upgrade/common.sh
+		[ "$(rootfs_type)" = "tmpfs" ] && return 0
+		local slot=0
+		grep -q 'ubi.mtd=rootfs_1' /proc/cmdline && slot=1
+		[ "$(fw_printenv -n flag_boot_success 2>/dev/null)" = "1" ] && \
+		[ "$(fw_printenv -n flag_last_success 2>/dev/null)" = "$slot" ] && \
+		[ "$(fw_printenv -n flag_ota_reboot 2>/dev/null)" = "0" ] && \
+		[ "$(fw_printenv -n flag_boot_rootfs 2>/dev/null)" = "$slot" ] && \
+			return 0
+		fw_setenv -s - <<-EOF
+			flag_boot_rootfs $slot
+			flag_last_success $slot
+			flag_boot_success 1
+			flag_ota_reboot 0
+			flag_try_sys1_failed 0
+			flag_try_sys2_failed 0
+		EOF
+	;;
 	esac
 }

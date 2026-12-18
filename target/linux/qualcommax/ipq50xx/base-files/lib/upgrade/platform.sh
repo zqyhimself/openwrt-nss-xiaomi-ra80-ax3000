@@ -564,7 +564,8 @@ platform_do_upgrade() {
 		nand_do_upgrade "$1"
 		;;
 	xiaomi,cr8806|\
-	xiaomi,ra80)
+	xiaomi,ra80|\
+	xiaomi,ra80-4bit)
 		# Keep the stock dual-boot layout: upgrade the slot we are
 		# running from and leave the other slot untouched.
 		# bootmiwifi boots slot flag_last_success, or the other one
